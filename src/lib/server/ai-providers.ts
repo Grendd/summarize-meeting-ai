@@ -28,13 +28,13 @@ function readProviderConfig(provider: AIProvider): ProviderConfig | null {
 	const config =
 		provider === "openrouter"
 			? {
-					apiKey: process.env.OPENROUTER_API_KEY,
-					model: process.env.OPENROUTER_MODEL,
-				}
+				apiKey: process.env.OPENROUTER_API_KEY,
+				model: process.env.OPENROUTER_MODEL,
+			}
 			: {
-					apiKey: process.env.OPENAI_API_KEY,
-					model: process.env.OPENAI_MODEL,
-				};
+				apiKey: process.env.OPENAI_API_KEY,
+				model: process.env.OPENAI_MODEL,
+			};
 
 	if (
 		!hasConfiguredValue(config.apiKey) ||
@@ -60,6 +60,8 @@ export function createProviderClient(provider: AIProvider) {
 
 	const client = new OpenAI({
 		apiKey: config.apiKey,
+		timeout: 30_000,
+		maxRetries: 2,
 		...(provider === "openrouter"
 			? { baseURL: "https://openrouter.ai/api/v1" }
 			: {}),

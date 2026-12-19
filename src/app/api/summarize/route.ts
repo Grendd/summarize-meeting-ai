@@ -6,8 +6,17 @@ import {
 import { ProviderConfigurationError } from "@/lib/server/ai-providers";
 
 export const runtime = "nodejs";
+const MAX_REQUEST_SIZE = 1_000_000;
 
 export async function POST(request: Request) {
+	const contentLength = Number(request.headers.get("content-length"));
+	if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_SIZE) {
+		return Response.json(
+			{ error: "Размер запроса не должен превышать 1 МБ." },
+			{ status: 413 },
+		);
+	}
+
 	let body: unknown;
 	try {
 		body = await request.json();

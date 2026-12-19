@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { AIProvider, MeetingSummary } from "@/lib/meeting-summary";
+import { summarizeMeeting } from "@/lib/api/summarize-meeting";
 import { AppHeader } from "@/components/meeting-ai/app-header";
 import { MeetingIntro } from "@/components/meeting-ai/meeting-intro";
 import { MeetingSummaryResult } from "@/components/meeting-ai/meeting-summary";
@@ -29,20 +30,9 @@ export default function MeetingAIClient({
 			return;
 		}
 		setLoading(true);
+
 		try {
-			const response = await fetch("/api/summarize", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ transcript, provider }),
-			});
-			const data: { summary?: MeetingSummary; error?: string } =
-				await response.json();
-			if (!response.ok || !data.summary)
-				throw new Error(
-					data.error ??
-						"Не удалось обработать встречу. Попробуйте ещё раз.",
-				);
-			setSummary(data.summary);
+			setSummary(await summarizeMeeting(transcript, provider));
 		} catch (err) {
 			setError(
 				err instanceof Error
