@@ -23,16 +23,28 @@ export function TranscriptPreview({
 		}
 
 		const timeout = window.setTimeout(() => {
-			document
-				.getElementById(`transcript-source-${activeSourceId}`)
-				?.scrollIntoView({
-					behavior: window.matchMedia(
-						"(prefers-reduced-motion: reduce)",
-					).matches
-						? "auto"
-						: "smooth",
-					block: "center",
-				});
+			const source = document.getElementById(
+				`transcript-source-${activeSourceId}`,
+			);
+			const container = source?.closest(".transcript-preview-content");
+			if (!(container instanceof HTMLElement) || !source) {
+				return;
+			}
+
+			const sourceRect = source.getBoundingClientRect();
+			const containerRect = container.getBoundingClientRect();
+			const sourceTop =
+				sourceRect.top - containerRect.top + container.scrollTop;
+			container.scrollTo({
+				top:
+					sourceTop -
+					(container.clientHeight - sourceRect.height) / 2,
+				behavior: window.matchMedia(
+					"(prefers-reduced-motion: reduce)",
+				).matches
+					? "auto"
+					: "smooth",
+			});
 		}, 300);
 
 		return () => window.clearTimeout(timeout);

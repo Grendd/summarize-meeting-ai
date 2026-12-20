@@ -558,6 +558,9 @@ h1 {
 	transition: none;
 }
 .transcript-preview-content {
+	max-height: min(60vh, 640px);
+	overflow-y: auto;
+	overscroll-behavior-y: contain;
 	padding: 18px 20px;
 	color: #66716a;
 	font-size: 13px;
