@@ -1,4 +1,5 @@
-import type { MeetingHistoryItem } from "./meeting-summary";
+import { meetingHistorySchema } from "@/lib/schemas/meeting-history";
+import type { MeetingHistoryItem } from "@/lib/types/meeting-history";
 
 export const MAX_HISTORY_ITEMS = 10;
 const HISTORY_STORAGE_KEY = "meeting-ai-history";
@@ -11,8 +12,9 @@ export function readMeetingHistory(): MeetingHistoryItem[] {
 		}
 
 		const parsed: unknown = JSON.parse(stored);
-		return Array.isArray(parsed)
-			? (parsed as MeetingHistoryItem[]).slice(0, MAX_HISTORY_ITEMS)
+		const result = meetingHistorySchema.safeParse(parsed);
+		return result.success
+			? result.data.slice(0, MAX_HISTORY_ITEMS)
 			: [];
 	} catch {
 		return [];

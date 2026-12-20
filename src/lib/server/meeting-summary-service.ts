@@ -2,7 +2,8 @@ import "server-only";
 
 import { zodTextFormat } from "openai/helpers/zod";
 import { meetingSummaryInstructions } from "@/lib/prompts/meeting-summary";
-import { meetingSummarySchema, type AIProvider } from "@/lib/meeting-summary";
+import { meetingSummarySchema } from "@/lib/schemas/meeting-summary";
+import type { AIProvider } from "@/lib/types/ai-provider";
 import { createTranscriptSources } from "@/lib/transcript-sources";
 import { createProviderClient } from "@/lib/server/ai-providers";
 

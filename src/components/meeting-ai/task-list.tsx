@@ -1,4 +1,4 @@
-import type { MeetingSummary } from "@/lib/meeting-summary";
+import type { MeetingSummary } from "@/lib/types/meeting-summary";
 import { SourceLinks } from "./source-links";
 
 function Empty({ children }: { children: string }) {

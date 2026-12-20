@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
-import type { MeetingSummary } from "@/lib/meeting-summary";
+import type { MeetingSummary } from "@/lib/types/meeting-summary";
 import { CollapsibleSection } from "./collapsible-section";
 import { Icon } from "./icon";
 import { SourceLinks } from "./source-links";
@@ -26,6 +26,28 @@ export function MeetingSummaryResult({
 	const summaryText =
 		summary.summary ||
 		"В расшифровке недостаточно информации для краткого резюме.";
+	const summarySections = summary.summarySections;
+
+	let summaryContent: ReactNode;
+	if (!summarySections) {
+		summaryContent = <ReactMarkdown>{summaryText}</ReactMarkdown>;
+	} else if (summarySections.length === 0) {
+		summaryContent = <p>{summaryText}</p>;
+	} else {
+		summaryContent = summarySections.map((section, index) => (
+			<div
+				className="summary-section"
+				key={`${section.heading ?? "summary"}-${index}`}
+			>
+				{section.heading && <strong>{section.heading}</strong>}
+				<ReactMarkdown>{section.content}</ReactMarkdown>
+				<SourceLinks
+					sourceIds={section.sourceIds}
+					onSelect={onSourceSelect}
+				/>
+			</div>
+		));
+	}
 
 	useEffect(() => {
 		const updateBottomBackVisibility = () => {
@@ -92,11 +114,9 @@ export function MeetingSummaryResult({
 						name={copyState === "copied" ? "check" : "copy"}
 						size={14}
 					/>
-					{copyState === "copied"
-						? "Скопировано"
-						: copyState === "error"
-							? "Не удалось скопировать"
-							: "Поделиться"}
+					{copyState === "copied" && "Скопировано"}
+					{copyState === "error" && "Не удалось скопировать"}
+					{copyState === "idle" && "Поделиться"}
 				</button>
 			</div>
 			<div className="result-grid">
@@ -108,40 +128,14 @@ export function MeetingSummaryResult({
 					defaultExpanded
 					collapsible={!sideBySideLayout}
 				>
-					<div className="summary-text">
-						{summary.summarySections ? (
-							summary.summarySections.length > 0 ? (
-								summary.summarySections.map((section, index) => (
-									<div
-										className="summary-section"
-										key={`${section.heading ?? "summary"}-${index}`}
-									>
-										{section.heading && (
-											<strong>{section.heading}</strong>
-										)}
-										<ReactMarkdown>
-											{section.content}
-										</ReactMarkdown>
-										<SourceLinks
-											sourceIds={section.sourceIds}
-											onSelect={onSourceSelect}
-										/>
-									</div>
-								))
-							) : (
-								<p>{summaryText}</p>
-							)
-						) : (
-							<ReactMarkdown>{summaryText}</ReactMarkdown>
-						)}
-					</div>
+					<div className="summary-text">{summaryContent}</div>
 				</CollapsibleSection>
 				<section className="result-card wide">
 					<div className="card-head">
 						<span className="card-icon">
 							<Icon name="task" size={15} />
 						</span>
-							Список задач
+						Список задач
 					</div>
 					<TaskList
 						tasks={summary.tasks}
@@ -159,7 +153,7 @@ export function MeetingSummaryResult({
 						className="secondary-btn"
 						onClick={onBackToInput}
 					>
-							Вернуться к вводу
+						Вернуться к вводу
 					</button>
 				</div>
 			)}

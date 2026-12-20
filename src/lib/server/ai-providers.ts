@@ -1,7 +1,7 @@
 import "server-only";
 
 import OpenAI from "openai";
-import type { AIProvider } from "@/lib/meeting-summary";
+import type { AIProvider } from "@/lib/types/ai-provider";
 
 type ProviderConfig = {
 	apiKey: string;

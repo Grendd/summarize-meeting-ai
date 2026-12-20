@@ -4,14 +4,15 @@ import {
 	useRef,
 	useState,
 	type ChangeEvent,
-	type DragEvent,
 	type FormEvent,
 } from "react";
-import type { AIProvider } from "@/lib/meeting-summary";
+import type { AIProvider } from "@/lib/types/ai-provider";
+import { FileDropZone } from "@/components/file-drop-zone";
+import {
+	MAX_TRANSCRIPT_LENGTH,
+	readTranscriptFile,
+} from "@/lib/transcript-file";
 import { Icon } from "./icon";
-
-const MAX_TRANSCRIPT_LENGTH = 100_000;
-const MAX_FILE_SIZE = 1_000_000;
 
 type TranscriptFormProps = {
 	availableProviders: AIProvider[];
@@ -37,33 +38,24 @@ export function TranscriptForm({
 	onClear,
 }: TranscriptFormProps) {
 	const fileInputRef = useRef<HTMLInputElement>(null);
-	const dragDepthRef = useRef(0);
 	const [fileError, setFileError] = useState("");
-	const [isDragging, setIsDragging] = useState(false);
 
 	async function loadTranscriptFile(file: File) {
 		setFileError("");
-		if (!/\.(txt|md)$/i.test(file.name)) {
-			setFileError("Поддерживаются только файлы .txt и .md.");
-			return;
+		const result = await readTranscriptFile(file);
+		if (result.ok) {
+			onTranscriptChange(result.text);
+		} else {
+			setFileError(result.error);
 		}
-		if (file.size > MAX_FILE_SIZE) {
-			setFileError("Размер файла не должен превышать 1 МБ.");
-			return;
-		}
+	}
 
-		try {
-			const text = await file.text();
-			if (text.length > MAX_TRANSCRIPT_LENGTH) {
-				setFileError(
-					"Текст файла не должен превышать 100 000 символов.",
-				);
-				return;
-			}
-			onTranscriptChange(text);
-		} catch {
-			setFileError("Не удалось прочитать файл.");
+	function handleFilesDrop(files: File[]) {
+		if (files.length !== 1) {
+			setFileError("Перетащите один файл за раз.");
+			return;
 		}
+		void loadTranscriptFile(files[0]);
 	}
 
 	function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -75,53 +67,6 @@ export function TranscriptForm({
 		}
 	}
 
-	function handleDragEnter(event: DragEvent<HTMLDivElement>) {
-		if (loading || !event.dataTransfer.types.includes("Files")) {
-			return;
-		}
-		event.preventDefault();
-		dragDepthRef.current += 1;
-		setIsDragging(true);
-	}
-
-	function handleDragLeave(event: DragEvent<HTMLDivElement>) {
-		if (loading || !event.dataTransfer.types.includes("Files")) {
-			return;
-		}
-		event.preventDefault();
-		dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
-		if (dragDepthRef.current === 0) {
-			setIsDragging(false);
-		}
-	}
-
-	function handleDragOver(event: DragEvent<HTMLDivElement>) {
-		if (loading || !event.dataTransfer.types.includes("Files")) {
-			return;
-		}
-		event.preventDefault();
-		event.dataTransfer.dropEffect = "copy";
-	}
-
-	function handleDrop(event: DragEvent<HTMLDivElement>) {
-		if (!event.dataTransfer.types.includes("Files")) {
-			return;
-		}
-		event.preventDefault();
-		dragDepthRef.current = 0;
-		setIsDragging(false);
-		if (loading) {
-			return;
-		}
-
-		const files = Array.from(event.dataTransfer.files);
-		if (files.length !== 1) {
-			setFileError("Перетащите один файл за раз.");
-			return;
-		}
-		void loadTranscriptFile(files[0]);
-	}
-
 	return (
 		<form className="editor-card" onSubmit={onSubmit}>
 			{availableProviders.length === 0 && (
@@ -130,12 +75,10 @@ export function TranscriptForm({
 					.env.local, чтобы включить суммирование.
 				</p>
 			)}
-			<div
-				className={`transcript-wrap${isDragging ? " is-dragging" : ""}`}
-				onDragEnter={handleDragEnter}
-				onDragLeave={handleDragLeave}
-				onDragOver={handleDragOver}
-				onDrop={handleDrop}
+			<FileDropZone
+				disabled={loading}
+				onFilesDrop={handleFilesDrop}
+				overlayText="Перетащите файл .txt или .md сюда"
 			>
 				<textarea
 					id="transcript"
@@ -145,16 +88,11 @@ export function TranscriptForm({
 						setFileError("");
 						onTranscriptChange(event.target.value);
 					}}
-					placeholder="Вставьте сюда расшифровку встречи… или перетащите файл .txt или .md"
-					maxLength={100_000}
+					placeholder="Вставьте сюда расшифровку встречи или перетащите файл .txt или .md"
+					maxLength={MAX_TRANSCRIPT_LENGTH}
 					aria-describedby="transcript-hint"
 					disabled={loading}
 				/>
-				{isDragging && (
-					<div className="transcript-drop-overlay" aria-hidden="true">
-						Перетащите файл .txt или .md сюда
-					</div>
-				)}
 				{transcript.length > 0 && (
 					<button
 						className="clear-transcript"
@@ -167,11 +105,11 @@ export function TranscriptForm({
 						<Icon name="close" size={15} />
 					</button>
 				)}
-			</div>
+			</FileDropZone>
 			<div className="form-bottom">
 				<span className="hint" id="transcript-hint">
-					{transcript.length.toLocaleString("ru-RU")} / 100 000
-					символов
+					{transcript.length.toLocaleString("ru-RU")} /{" "}
+					{MAX_TRANSCRIPT_LENGTH.toLocaleString("ru-RU")} символов
 				</span>
 				<div className="submit-actions">
 					<input

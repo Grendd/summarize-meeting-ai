@@ -1,6 +1,6 @@
 "use client";
 
-import type { MeetingHistoryItem } from "@/lib/meeting-summary";
+import type { MeetingHistoryItem } from "@/lib/types/meeting-history";
 import { Icon } from "./icon";
 
 type HistoryListProps = {

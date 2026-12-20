@@ -1,4 +1,5 @@
-import type { AIProvider, MeetingSummary } from "@/lib/meeting-summary";
+import type { AIProvider } from "@/lib/types/ai-provider";
+import type { MeetingSummary } from "@/lib/types/meeting-summary";
 
 type SummarizeResponse = {
 	summary?: MeetingSummary;

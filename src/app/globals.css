@@ -13,6 +13,12 @@
 * {
 	box-sizing: border-box;
 }
+@media (pointer: coarse) {
+	html,
+	body {
+		touch-action: manipulation;
+	}
+}
 body {
 	margin: 0;
 	background: var(--canvas);
@@ -174,10 +180,10 @@ h1 {
 	color: #98a09b;
 	font-size: 11px;
 }
-.transcript-wrap {
+.file-drop-zone {
 	position: relative;
 }
-.transcript-drop-overlay {
+.file-drop-zone-overlay {
 	position: absolute;
 	inset: 0;
 	z-index: 1;
@@ -875,7 +881,7 @@ button.card-head.collapsible-section-heading:hover {
 		font-size: 13px;
 	}
 	.field-label strong,
-	.transcript-drop-overlay,
+	.file-drop-zone-overlay,
 	.transcript,
 	.primary-btn,
 	.task-title,
@@ -1047,7 +1053,7 @@ html[data-theme="dark"] .transcript-source-active {
 	background: #665c38;
 	box-shadow: 0 0 0 2px #665c38;
 }
-html[data-theme="dark"] .transcript-drop-overlay {
+html[data-theme="dark"] .file-drop-zone-overlay {
 	border-color: #50665a;
 	background: rgba(24, 37, 29, 0.96);
 }

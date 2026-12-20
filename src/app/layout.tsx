@@ -4,18 +4,21 @@ import "./globals.css";
 const themeInitScript = `
 try {
 	const savedTheme = window.localStorage.getItem("meeting-ai-theme");
-	const theme =
-		savedTheme === "dark" || savedTheme === "light"
-			? savedTheme
-			: window.matchMedia("(prefers-color-scheme: dark)").matches
-				? "dark"
-				: "light";
+	let theme;
+	if (savedTheme === "dark" || savedTheme === "light") {
+		theme = savedTheme;
+	} else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+		theme = "dark";
+	} else {
+		theme = "light";
+	}
 	document.documentElement.dataset.theme = theme;
 } catch {
-	document.documentElement.dataset.theme =
-		window.matchMedia("(prefers-color-scheme: dark)").matches
-			? "dark"
-			: "light";
+	if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+		document.documentElement.dataset.theme = "dark";
+	} else {
+		document.documentElement.dataset.theme = "light";
+	}
 }
 `;
 
