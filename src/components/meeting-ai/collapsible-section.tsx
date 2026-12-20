@@ -12,6 +12,8 @@ type CollapsibleSectionProps = {
 	headingClassName?: string;
 	contentClassName?: string;
 	defaultExpanded?: boolean;
+	expanded?: boolean;
+	onExpandedChange?: (expanded: boolean) => void;
 };
 
 export function CollapsibleSection({
@@ -22,11 +24,22 @@ export function CollapsibleSection({
 	headingClassName = "",
 	contentClassName = "",
 	defaultExpanded = false,
+	expanded: controlledExpanded,
+	onExpandedChange,
 }: CollapsibleSectionProps) {
-	const [expanded, setExpanded] = useState(defaultExpanded);
+	const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
+	const expanded = controlledExpanded ?? internalExpanded;
 	const id = useId();
 	const titleId = `${id}-title`;
 	const contentId = `${id}-content`;
+
+	function toggleExpanded() {
+		const nextExpanded = !expanded;
+		if (controlledExpanded === undefined) {
+			setInternalExpanded(nextExpanded);
+		}
+		onExpandedChange?.(nextExpanded);
+	}
 
 	return (
 		<section
@@ -39,7 +52,7 @@ export function CollapsibleSection({
 				aria-expanded={expanded}
 				aria-controls={contentId}
 				aria-label={`${expanded ? "Свернуть" : "Развернуть"}: ${title}`}
-				onClick={() => setExpanded((value) => !value)}
+				onClick={toggleExpanded}
 			>
 				<span className="card-icon">
 					<Icon name={icon} size={15} />

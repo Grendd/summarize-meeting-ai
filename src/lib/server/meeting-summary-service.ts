@@ -3,6 +3,7 @@ import "server-only";
 import { zodTextFormat } from "openai/helpers/zod";
 import { meetingSummaryInstructions } from "@/lib/prompts/meeting-summary";
 import { meetingSummarySchema, type AIProvider } from "@/lib/meeting-summary";
+import { createTranscriptSources } from "@/lib/transcript-sources";
 import { createProviderClient } from "@/lib/server/ai-providers";
 
 export class EmptyMeetingSummaryError extends Error {
@@ -19,13 +20,14 @@ export async function summarizeMeeting(
 	provider: AIProvider,
 ) {
 	const { client, model } = createProviderClient(provider);
+	const sources = createTranscriptSources(transcript);
 	const response = await client.responses.parse({
 		model,
 		input: [
 			{ role: "system", content: meetingSummaryInstructions },
 			{
 				role: "user",
-				content: `Проанализируй эту расшифровку встречи:\n\n${transcript}`,
+				content: `Проанализируй расшифровку встречи. Используй фрагменты с указанными ID:\n\n${JSON.stringify(sources)}`,
 			},
 		],
 		text: {
@@ -37,5 +39,34 @@ export async function summarizeMeeting(
 		throw new EmptyMeetingSummaryError();
 	}
 
-	return response.output_parsed;
+	const validSourceIds = new Set(sources.map((source) => source.id));
+	const validateSourceIds = (ids: string[]) => {
+		const validIds = ids.filter((id) => validSourceIds.has(id));
+		if (validIds.length !== ids.length) {
+			console.error("Meeting summary returned unknown source IDs:", ids);
+		}
+		return [...new Set(validIds)];
+	};
+	const summarySections = response.output_parsed.summarySections.map(
+		(section) => ({
+			...section,
+			sourceIds: validateSourceIds(section.sourceIds),
+		}),
+	);
+	const tasks = response.output_parsed.tasks.map((task) => ({
+		...task,
+		sourceIds: validateSourceIds(task.sourceIds),
+	}));
+	const summary = summarySections
+		.map(({ heading, content }) =>
+			heading ? `**${heading}**\n${content}` : content,
+		)
+		.join("\n\n");
+
+	return {
+		title: response.output_parsed.title,
+		summary,
+		summarySections,
+		tasks,
+	};
 }

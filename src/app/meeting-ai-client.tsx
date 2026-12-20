@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type {
 	AIProvider,
 	MeetingHistoryItem,
@@ -16,8 +16,10 @@ import { AppHeader } from "@/components/meeting-ai/app-header";
 import { HistoryList } from "@/components/meeting-ai/history-list";
 import { MeetingIntro } from "@/components/meeting-ai/meeting-intro";
 import { MeetingSummaryResult } from "@/components/meeting-ai/meeting-summary";
+import { ScrollToTopButton } from "@/components/meeting-ai/scroll-to-top-button";
 import { TranscriptForm } from "@/components/meeting-ai/transcript-form";
 import { TranscriptPreview } from "@/components/meeting-ai/transcript-preview";
+import { createTranscriptSources } from "@/lib/transcript-sources";
 
 export default function MeetingAIClient({
 	availableProviders,
@@ -32,6 +34,13 @@ export default function MeetingAIClient({
 	const [error, setError] = useState("");
 	const [loading, setLoading] = useState(false);
 	const [history, setHistory] = useState<MeetingHistoryItem[]>([]);
+	const [activeSourceId, setActiveSourceId] = useState<string | null>(null);
+	const [transcriptExpanded, setTranscriptExpanded] = useState(false);
+	const [sourceNavigationRequest, setSourceNavigationRequest] = useState(0);
+	const transcriptSources = useMemo(
+		() => createTranscriptSources(transcript),
+		[transcript],
+	);
 
 	useEffect(() => {
 		setHistory(readMeetingHistory());
@@ -41,20 +50,27 @@ export default function MeetingAIClient({
 		event.preventDefault();
 		setError("");
 		setSummary(null);
-		if (!transcript.trim()) {
+		const normalizedTranscript = transcript.trim();
+		if (!normalizedTranscript) {
 			setError("Введите текст расшифровки.");
 			return;
 		}
+		setActiveSourceId(null);
+		setTranscriptExpanded(false);
 		setLoading(true);
 
 		try {
-			const result = await summarizeMeeting(transcript, provider);
+			const result = await summarizeMeeting(
+				normalizedTranscript,
+				provider,
+			);
+			setTranscript(normalizedTranscript);
 			setSummary(result);
 			setHistory(
 				saveMeetingHistory({
 					...result,
 					id: crypto.randomUUID(),
-					transcript: transcript.trim(),
+					transcript: normalizedTranscript,
 					provider,
 					createdAt: new Date().toISOString(),
 				}),
@@ -73,7 +89,17 @@ export default function MeetingAIClient({
 	function editTranscript() {
 		setTranscript("");
 		setSummary(null);
+		setActiveSourceId(null);
+		setTranscriptExpanded(false);
 		setError("");
+		window.scrollTo({ top: 0, behavior: "smooth" });
+	}
+
+	function returnToInput() {
+		if (summary) {
+			editTranscript();
+			return;
+		}
 		window.scrollTo({ top: 0, behavior: "smooth" });
 	}
 
@@ -83,10 +109,19 @@ export default function MeetingAIClient({
 		setSummary({
 			title: item.title,
 			summary: item.summary,
+			summarySections: item.summarySections,
 			tasks: item.tasks,
 		});
+		setActiveSourceId(null);
+		setTranscriptExpanded(false);
 		setError("");
 		window.scrollTo({ top: 0, behavior: "smooth" });
+	}
+
+	function selectTranscriptSource(sourceId: string) {
+		setActiveSourceId(sourceId);
+		setTranscriptExpanded(true);
+		setSourceNavigationRequest((request) => request + 1);
 	}
 
 	function deleteHistoryItem(id: string) {
@@ -95,7 +130,7 @@ export default function MeetingAIClient({
 
 	return (
 		<div className="app-shell">
-			<AppHeader />
+			<AppHeader onReturnToInput={returnToInput} />
 			<main className="main">
 				<MeetingIntro
 					meetingTitle={summary?.title}
@@ -104,11 +139,19 @@ export default function MeetingAIClient({
 
 				{summary ? (
 					<>
-						<TranscriptPreview transcript={transcript} />
+						<TranscriptPreview
+							sources={transcriptSources}
+							activeSourceId={activeSourceId}
+							expanded={transcriptExpanded}
+							navigationRequest={sourceNavigationRequest}
+							onExpandedChange={setTranscriptExpanded}
+						/>
 						<MeetingSummaryResult
 							summary={summary}
 							onBackToInput={editTranscript}
+							onSourceSelect={selectTranscriptSource}
 						/>
+						<ScrollToTopButton />
 					</>
 				) : (
 					<>

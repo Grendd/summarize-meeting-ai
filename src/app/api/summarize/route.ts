@@ -1,3 +1,4 @@
+import { APIError } from "openai";
 import { summarizeRequestSchema } from "@/lib/meeting-summary";
 import {
 	EmptyMeetingSummaryError,
@@ -51,6 +52,21 @@ export async function POST(request: Request) {
 		}
 		if (error instanceof EmptyMeetingSummaryError) {
 			return Response.json({ error: error.message }, { status: 502 });
+		}
+		if (
+			parsed.data.provider === "openai" &&
+			error instanceof APIError &&
+			(error.code === "credit_balance_exhausted" ||
+				error.code === "insufficient_quota" ||
+				error.type === "insufficient_quota")
+		) {
+			console.error("OpenAI API quota exhausted:", error);
+			return Response.json(
+				{
+					error: "У OpenAI API исчерпан баланс или лимит использования. Проверьте Billing и Limits в OpenAI Platform либо выберите другого провайдера.",
+				},
+				{ status: 402 },
+			);
 		}
 
 		console.error("Meeting summary request failed:", error);

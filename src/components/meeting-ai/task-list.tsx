@@ -1,10 +1,17 @@
 import type { MeetingSummary } from "@/lib/meeting-summary";
+import { SourceLinks } from "./source-links";
 
 function Empty({ children }: { children: string }) {
 	return <div className="empty">{children}</div>;
 }
 
-export function TaskList({ tasks }: { tasks: MeetingSummary["tasks"] }) {
+export function TaskList({
+	tasks,
+	onSourceSelect,
+}: {
+	tasks: MeetingSummary["tasks"];
+	onSourceSelect: (sourceId: string) => void;
+}) {
 	if (!tasks.length) {
 		return <Empty>На встрече не обсуждали задачи.</Empty>;
 	}
@@ -30,6 +37,10 @@ export function TaskList({ tasks }: { tasks: MeetingSummary["tasks"] }) {
 								)}
 							</div>
 						)}
+						<SourceLinks
+							sourceIds={task.sourceIds}
+							onSelect={onSourceSelect}
+						/>
 					</div>
 				</div>
 			))}

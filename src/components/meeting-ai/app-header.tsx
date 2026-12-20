@@ -1,16 +1,25 @@
 import { Icon } from "./icon";
 import { ThemeToggle } from "./theme-toggle";
 
-export function AppHeader() {
+export function AppHeader({
+	onReturnToInput,
+}: {
+	onReturnToInput: () => void;
+}) {
 	return (
 		<header className="topbar">
 			<div className="topbar-inner">
-				<div className="brand">
+				<button
+					className="brand brand-button"
+					type="button"
+					aria-label="Meeting AI — перейти к полю ввода"
+					onClick={onReturnToInput}
+				>
 					<span className="brand-mark">
 						<Icon name="spark" size={18} />
 					</span>
 					Meeting AI
-				</div>
+				</button>
 				<ThemeToggle />
 			</div>
 		</header>

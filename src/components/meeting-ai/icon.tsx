@@ -122,5 +122,12 @@ export function Icon({ name, size = 16 }: IconProps) {
 			</svg>
 		);
 	}
+	if (name === "arrow-up") {
+		return (
+			<svg {...common}>
+				<path d="M12 19V5M5 12l7-7 7 7" />
+			</svg>
+		);
+	}
 	return null;
 }
