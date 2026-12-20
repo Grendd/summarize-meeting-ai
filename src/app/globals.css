@@ -547,8 +547,11 @@ h1 {
 	margin-left: auto;
 	margin-inline-start: auto;
 }
-.card-head.collapsible-section-heading:hover {
+button.card-head.collapsible-section-heading:hover {
 	background: rgba(36, 92, 69, 0.035);
+}
+.card-head.collapsible-section-heading:not(button) {
+	cursor: default;
 }
 .collapsible {
 	overflow: hidden;
@@ -899,6 +902,7 @@ h1 {
 		margin-bottom: 0;
 	}
 	.results {
+		margin-top: 0;
 		display: flex;
 		flex-direction: column;
 	}

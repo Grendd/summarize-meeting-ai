@@ -14,6 +14,7 @@ type CollapsibleSectionProps = {
 	defaultExpanded?: boolean;
 	expanded?: boolean;
 	onExpandedChange?: (expanded: boolean) => void;
+	collapsible?: boolean;
 };
 
 export function CollapsibleSection({
@@ -26,6 +27,7 @@ export function CollapsibleSection({
 	defaultExpanded = false,
 	expanded: controlledExpanded,
 	onExpandedChange,
+	collapsible = true,
 }: CollapsibleSectionProps) {
 	const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
 	const expanded = controlledExpanded ?? internalExpanded;
@@ -46,25 +48,36 @@ export function CollapsibleSection({
 			className={`collapsible-section ${className}`}
 			aria-labelledby={titleId}
 		>
-			<button
-				className={`card-head collapsible-section-heading ${headingClassName}`}
-				type="button"
-				aria-expanded={expanded}
-				aria-controls={contentId}
-				aria-label={`${expanded ? "Свернуть" : "Развернуть"}: ${title}`}
-				onClick={toggleExpanded}
-			>
-				<span className="card-icon">
-					<Icon name={icon} size={15} />
-				</span>
-				<span id={titleId}>{title}</span>
-				<span className="card-toggle" aria-hidden="true">
-					<Icon
-						name={expanded ? "chevron-up" : "chevron-down"}
-						size={15}
-					/>
-				</span>
-			</button>
+			{collapsible ? (
+				<button
+					className={`card-head collapsible-section-heading ${headingClassName}`}
+					type="button"
+					aria-expanded={expanded}
+					aria-controls={contentId}
+					aria-label={`${expanded ? "Свернуть" : "Развернуть"}: ${title}`}
+					onClick={toggleExpanded}
+				>
+					<span className="card-icon">
+						<Icon name={icon} size={15} />
+					</span>
+					<span id={titleId}>{title}</span>
+					<span className="card-toggle" aria-hidden="true">
+						<Icon
+							name={expanded ? "chevron-up" : "chevron-down"}
+							size={15}
+						/>
+					</span>
+				</button>
+			) : (
+				<div
+					className={`card-head collapsible-section-heading ${headingClassName}`}
+				>
+					<span className="card-icon">
+						<Icon name={icon} size={15} />
+					</span>
+					<span id={titleId}>{title}</span>
+				</div>
+			)}
 			<Collapsible expanded={expanded}>
 				<div id={contentId} className={contentClassName}>
 					{children}

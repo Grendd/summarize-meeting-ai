@@ -8,12 +8,14 @@ export function TranscriptPreview({
 	sources,
 	activeSourceId,
 	expanded,
+	collapsible,
 	navigationRequest,
 	onExpandedChange,
 }: {
 	sources: TranscriptSource[];
 	activeSourceId: string | null;
 	expanded: boolean;
+	collapsible: boolean;
 	navigationRequest: number;
 	onExpandedChange: (expanded: boolean) => void;
 }) {
@@ -69,6 +71,7 @@ export function TranscriptPreview({
 			contentClassName="transcript-preview-content"
 			expanded={expanded}
 			onExpandedChange={onExpandedChange}
+			collapsible={collapsible}
 		>
 			{sources.map((source) => (
 				<mark

@@ -10,10 +10,12 @@ import { TaskList } from "./task-list";
 
 export function MeetingSummaryResult({
 	summary,
+	sideBySideLayout,
 	onBackToInput,
 	onSourceSelect,
 }: {
 	summary: MeetingSummary;
+	sideBySideLayout: boolean;
 	onBackToInput: () => void;
 	onSourceSelect: (sourceId: string) => void;
 }) {
@@ -78,6 +80,7 @@ export function MeetingSummaryResult({
 			<div className="result-heading">
 				<div className="result-title">
 					<span className="result-dot" aria-hidden="true" />
+					<span>Итоги встречи</span>
 				</div>
 				<button
 					className="secondary-btn"
@@ -103,6 +106,7 @@ export function MeetingSummaryResult({
 					className="result-card wide"
 					contentClassName="summary-collapsible-content"
 					defaultExpanded
+					collapsible={!sideBySideLayout}
 				>
 					<div className="summary-text">
 						{summary.summarySections ? (
@@ -137,7 +141,7 @@ export function MeetingSummaryResult({
 						<span className="card-icon">
 							<Icon name="task" size={15} />
 						</span>
-						Список задач
+							Список задач
 					</div>
 					<TaskList
 						tasks={summary.tasks}
@@ -155,7 +159,7 @@ export function MeetingSummaryResult({
 						className="secondary-btn"
 						onClick={onBackToInput}
 					>
-						Вернуться к вводу
+							Вернуться к вводу
 					</button>
 				</div>
 			)}

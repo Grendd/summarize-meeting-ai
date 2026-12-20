@@ -36,6 +36,7 @@ export default function MeetingAIClient({
 	const [history, setHistory] = useState<MeetingHistoryItem[]>([]);
 	const [activeSourceId, setActiveSourceId] = useState<string | null>(null);
 	const [transcriptExpanded, setTranscriptExpanded] = useState(false);
+	const [sideBySideLayout, setSideBySideLayout] = useState(false);
 	const [sourceNavigationRequest, setSourceNavigationRequest] = useState(0);
 	const transcriptSources = useMemo(
 		() => createTranscriptSources(transcript),
@@ -51,8 +52,9 @@ export default function MeetingAIClient({
 			return;
 		}
 
-		const wideScreen = window.matchMedia("(min-width: 1280px)");
+		const wideScreen = window.matchMedia("(min-width: 1024px)");
 		const updateTranscriptExpansion = () => {
+			setSideBySideLayout(wideScreen.matches);
 			setTranscriptExpanded(wideScreen.matches);
 		};
 		updateTranscriptExpansion();
@@ -160,11 +162,13 @@ export default function MeetingAIClient({
 								sources={transcriptSources}
 								activeSourceId={activeSourceId}
 								expanded={transcriptExpanded}
+								collapsible={!sideBySideLayout}
 								navigationRequest={sourceNavigationRequest}
 								onExpandedChange={setTranscriptExpanded}
 							/>
 							<MeetingSummaryResult
 								summary={summary}
+								sideBySideLayout={sideBySideLayout}
 								onBackToInput={editTranscript}
 								onSourceSelect={selectTranscriptSource}
 							/>
