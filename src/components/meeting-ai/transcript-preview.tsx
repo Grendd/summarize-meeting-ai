@@ -36,6 +36,11 @@ export function TranscriptPreview({
 			).matches
 				? "auto"
 				: "smooth";
+			if (container.scrollHeight <= container.clientHeight) {
+				source.scrollIntoView({ behavior, block: "center" });
+				return;
+			}
+
 			container
 				.closest(".transcript-preview")
 				?.scrollIntoView({ behavior, block: "start" });

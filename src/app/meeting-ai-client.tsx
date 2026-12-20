@@ -46,6 +46,22 @@ export default function MeetingAIClient({
 		setHistory(readMeetingHistory());
 	}, []);
 
+	useEffect(() => {
+		if (!summary) {
+			return;
+		}
+
+		const wideScreen = window.matchMedia("(min-width: 1280px)");
+		const updateTranscriptExpansion = () => {
+			setTranscriptExpanded(wideScreen.matches);
+		};
+		updateTranscriptExpansion();
+		wideScreen.addEventListener("change", updateTranscriptExpansion);
+
+		return () =>
+			wideScreen.removeEventListener("change", updateTranscriptExpansion);
+	}, [summary]);
+
 	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		setError("");
@@ -129,9 +145,9 @@ export default function MeetingAIClient({
 	}
 
 	return (
-		<div className="app-shell">
+		<div className={`app-shell${summary ? " app-shell-results" : ""}`}>
 			<AppHeader onReturnToInput={returnToInput} />
-			<main className="main">
+			<main className={`main${summary ? " main-results" : ""}`}>
 				<MeetingIntro
 					meetingTitle={summary?.title}
 					onBackToInput={summary ? editTranscript : undefined}
@@ -139,18 +155,20 @@ export default function MeetingAIClient({
 
 				{summary ? (
 					<>
-						<TranscriptPreview
-							sources={transcriptSources}
-							activeSourceId={activeSourceId}
-							expanded={transcriptExpanded}
-							navigationRequest={sourceNavigationRequest}
-							onExpandedChange={setTranscriptExpanded}
-						/>
-						<MeetingSummaryResult
-							summary={summary}
-							onBackToInput={editTranscript}
-							onSourceSelect={selectTranscriptSource}
-						/>
+						<div className="meeting-results-layout">
+							<TranscriptPreview
+								sources={transcriptSources}
+								activeSourceId={activeSourceId}
+								expanded={transcriptExpanded}
+								navigationRequest={sourceNavigationRequest}
+								onExpandedChange={setTranscriptExpanded}
+							/>
+							<MeetingSummaryResult
+								summary={summary}
+								onBackToInput={editTranscript}
+								onSourceSelect={selectTranscriptSource}
+							/>
+						</div>
 						<ScrollToTopButton />
 					</>
 				) : (

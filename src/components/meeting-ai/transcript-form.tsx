@@ -55,7 +55,9 @@ export function TranscriptForm({
 		try {
 			const text = await file.text();
 			if (text.length > MAX_TRANSCRIPT_LENGTH) {
-				setFileError("Текст файла не должен превышать 100 000 символов.");
+				setFileError(
+					"Текст файла не должен превышать 100 000 символов.",
+				);
 				return;
 			}
 			onTranscriptChange(text);
@@ -143,7 +145,7 @@ export function TranscriptForm({
 						setFileError("");
 						onTranscriptChange(event.target.value);
 					}}
-					placeholder="Вставьте сюда расшифровку встречи…&#10;&#10;Например: обсудили запуск проекта, сроки, ответственных и следующие шаги."
+					placeholder="Вставьте сюда расшифровку встречи… или перетащите файл .txt или .md"
 					maxLength={100_000}
 					aria-describedby="transcript-hint"
 					disabled={loading}
@@ -243,8 +245,8 @@ export function TranscriptForm({
 						<div className="form-loading-message" role="status">
 							<span className="spinner" />
 							<span>
-								Разбираем разговор и собираем итоги. Обычно это
-								занимает несколько секунд.
+								Анализируем разговор. Обычно это занимает
+								несколько секунд.
 							</span>
 						</div>
 					)
