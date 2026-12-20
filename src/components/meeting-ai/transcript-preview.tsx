@@ -39,13 +39,8 @@ export function TranscriptPreview({
 				? "auto"
 				: "smooth";
 			if (container.scrollHeight <= container.clientHeight) {
-				source.scrollIntoView({ behavior, block: "center" });
 				return;
 			}
-
-			container
-				.closest(".transcript-preview")
-				?.scrollIntoView({ behavior, block: "start" });
 
 			const sourceRect = source.getBoundingClientRect();
 			const containerRect = container.getBoundingClientRect();

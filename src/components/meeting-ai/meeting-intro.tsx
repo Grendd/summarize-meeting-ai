@@ -16,7 +16,7 @@ export function MeetingIntro({
 					<Icon name="spark" size={13} />
 				</span>
 				<span>
-					{hasSummary ? "Итоги встречи" : "Умный помощник встреч"}
+					{hasSummary ? "Итоги встречи" : "Умный помощник для встреч"}
 				</span>
 				{hasSummary && onBackToInput && (
 					<button

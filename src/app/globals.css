@@ -890,7 +890,7 @@ button.card-head.collapsible-section-heading:hover {
 @media (min-width: 1024px) {
 	.app-shell-results .topbar-inner,
 	.main-results {
-		width: min(100% - 48px, 1180px);
+		width: min(100% - 48px, 1320px);
 	}
 	.meeting-results-layout {
 		display: grid;
@@ -899,7 +899,25 @@ button.card-head.collapsible-section-heading:hover {
 		gap: 24px;
 	}
 	.transcript-preview {
+		position: sticky;
+		top: 24px;
+		align-self: stretch;
+		display: flex;
+		flex-direction: column;
+		max-height: calc(100vh - 48px);
 		margin-bottom: 0;
+	}
+	.transcript-preview > .collapsible {
+		flex: 1;
+		min-height: 0;
+	}
+	.transcript-preview > .collapsible > div {
+		height: 100%;
+		min-height: 0;
+	}
+	.transcript-preview-content {
+		height: 100%;
+		max-height: none;
 	}
 	.results {
 		margin-top: 0;
@@ -909,13 +927,6 @@ button.card-head.collapsible-section-heading:hover {
 	.result-grid {
 		flex: 1;
 		grid-template-rows: repeat(2, minmax(min-content, 1fr));
-	}
-}
-@media (min-width: 1280px) {
-	.transcript-preview-content {
-		max-height: none;
-		overflow-y: visible;
-		overscroll-behavior-y: auto;
 	}
 }
 @media (max-width: 640px) {
