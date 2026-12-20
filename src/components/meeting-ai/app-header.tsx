@@ -1,4 +1,4 @@
-import { Icon } from "./icon";
+import { Icon } from "@/components/ui/icon";
 import { ThemeToggle } from "./theme-toggle";
 
 export function AppHeader({

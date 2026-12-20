@@ -7,12 +7,12 @@ import {
 	type FormEvent,
 } from "react";
 import type { AIProvider } from "@/lib/types/ai-provider";
-import { FileDropZone } from "@/components/file-drop-zone";
+import { FileDropZone } from "@/components/ui/file-drop-zone";
 import {
 	MAX_TRANSCRIPT_LENGTH,
 	readTranscriptFile,
 } from "@/lib/transcript-file";
-import { Icon } from "./icon";
+import { Icon } from "@/components/ui/icon";
 
 type TranscriptFormProps = {
 	availableProviders: AIProvider[];

@@ -5,7 +5,7 @@ import { AppHeader } from "@/components/meeting-ai/app-header";
 import { HistoryList } from "@/components/meeting-ai/history-list";
 import { MeetingIntro } from "@/components/meeting-ai/meeting-intro";
 import { MeetingSummaryResult } from "@/components/meeting-ai/meeting-summary";
-import { ScrollToTopButton } from "@/components/meeting-ai/scroll-to-top-button";
+import { ScrollToTopButton } from "@/components/ui/scroll-to-top-button";
 import { TranscriptForm } from "@/components/meeting-ai/transcript-form";
 import { TranscriptPreview } from "@/components/meeting-ai/transcript-preview";
 import { useMeetingSummary } from "@/hooks/use-meeting-summary";

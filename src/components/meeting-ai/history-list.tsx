@@ -1,7 +1,7 @@
 "use client";
 
 import type { MeetingHistoryItem } from "@/lib/types/meeting-history";
-import { Icon } from "./icon";
+import { Icon } from "@/components/ui/icon";
 
 type HistoryListProps = {
 	history: MeetingHistoryItem[];

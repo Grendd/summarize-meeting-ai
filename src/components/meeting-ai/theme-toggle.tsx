@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Icon } from "./icon";
+import { Icon } from "@/components/ui/icon";
 
 type Theme = "light" | "dark";
 const THEME_STORAGE_KEY = "meeting-ai-theme";

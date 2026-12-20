@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { CollapsibleSection } from "./collapsible-section";
+import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import type { TranscriptSource } from "@/lib/transcript-sources";
 
 export function TranscriptPreview({

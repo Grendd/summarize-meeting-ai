@@ -3,8 +3,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import type { MeetingSummary } from "@/lib/types/meeting-summary";
-import { CollapsibleSection } from "./collapsible-section";
-import { Icon } from "./icon";
+import { CollapsibleSection } from "@/components/ui/collapsible-section";
+import { Icon } from "@/components/ui/icon";
 import { SourceLinks } from "./source-links";
 import { TaskList } from "./task-list";
 
