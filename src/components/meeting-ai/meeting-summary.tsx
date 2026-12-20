@@ -5,14 +5,19 @@ import ReactMarkdown from "react-markdown";
 import type { MeetingSummary } from "@/lib/meeting-summary";
 import { CollapsibleSection } from "./collapsible-section";
 import { Icon } from "./icon";
+import { SourceLinks } from "./source-links";
 import { TaskList } from "./task-list";
 
 export function MeetingSummaryResult({
 	summary,
+	sideBySideLayout,
 	onBackToInput,
+	onSourceSelect,
 }: {
 	summary: MeetingSummary;
+	sideBySideLayout: boolean;
 	onBackToInput: () => void;
+	onSourceSelect: (sourceId: string) => void;
 }) {
 	const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
 		"idle",
@@ -75,6 +80,7 @@ export function MeetingSummaryResult({
 			<div className="result-heading">
 				<div className="result-title">
 					<span className="result-dot" aria-hidden="true" />
+					<span>Итоги встречи</span>
 				</div>
 				<button
 					className="secondary-btn"
@@ -100,9 +106,34 @@ export function MeetingSummaryResult({
 					className="result-card wide"
 					contentClassName="summary-collapsible-content"
 					defaultExpanded
+					collapsible={!sideBySideLayout}
 				>
 					<div className="summary-text">
-						<ReactMarkdown>{summaryText}</ReactMarkdown>
+						{summary.summarySections ? (
+							summary.summarySections.length > 0 ? (
+								summary.summarySections.map((section, index) => (
+									<div
+										className="summary-section"
+										key={`${section.heading ?? "summary"}-${index}`}
+									>
+										{section.heading && (
+											<strong>{section.heading}</strong>
+										)}
+										<ReactMarkdown>
+											{section.content}
+										</ReactMarkdown>
+										<SourceLinks
+											sourceIds={section.sourceIds}
+											onSelect={onSourceSelect}
+										/>
+									</div>
+								))
+							) : (
+								<p>{summaryText}</p>
+							)
+						) : (
+							<ReactMarkdown>{summaryText}</ReactMarkdown>
+						)}
 					</div>
 				</CollapsibleSection>
 				<section className="result-card wide">
@@ -110,9 +141,12 @@ export function MeetingSummaryResult({
 						<span className="card-icon">
 							<Icon name="task" size={15} />
 						</span>
-						Список задач
+							Список задач
 					</div>
-					<TaskList tasks={summary.tasks} />
+					<TaskList
+						tasks={summary.tasks}
+						onSourceSelect={onSourceSelect}
+					/>
 				</section>
 			</div>
 			{showBottomBack && (
@@ -125,7 +159,7 @@ export function MeetingSummaryResult({
 						className="secondary-btn"
 						onClick={onBackToInput}
 					>
-						Вернуться к вводу
+							Вернуться к вводу
 					</button>
 				</div>
 			)}

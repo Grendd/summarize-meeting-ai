@@ -10,16 +10,10 @@ export function ThemeToggle() {
 	const [theme, setTheme] = useState<Theme>("light");
 
 	useEffect(() => {
-		const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-		const initialTheme: Theme =
-			savedTheme === "dark" || savedTheme === "light"
-				? savedTheme
-				: window.matchMedia("(prefers-color-scheme: dark)").matches
-					? "dark"
-					: "light";
+		const documentTheme = document.documentElement.dataset.theme;
+		const initialTheme: Theme = documentTheme === "dark" ? "dark" : "light";
 
 		setTheme(initialTheme);
-		document.documentElement.dataset.theme = initialTheme;
 	}, []);
 
 	function toggleTheme() {
