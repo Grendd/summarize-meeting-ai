@@ -31,6 +31,15 @@ export function TranscriptPreview({
 				return;
 			}
 
+			const behavior = window.matchMedia(
+				"(prefers-reduced-motion: reduce)",
+			).matches
+				? "auto"
+				: "smooth";
+			container
+				.closest(".transcript-preview")
+				?.scrollIntoView({ behavior, block: "start" });
+
 			const sourceRect = source.getBoundingClientRect();
 			const containerRect = container.getBoundingClientRect();
 			const sourceTop =
@@ -39,11 +48,7 @@ export function TranscriptPreview({
 				top:
 					sourceTop -
 					(container.clientHeight - sourceRect.height) / 2,
-				behavior: window.matchMedia(
-					"(prefers-reduced-motion: reduce)",
-				).matches
-					? "auto"
-					: "smooth",
+				behavior,
 			});
 		}, 300);
 
