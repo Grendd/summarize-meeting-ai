@@ -845,6 +845,42 @@ h1 {
 	font-size: 11px;
 	margin-top: 35px;
 }
+@media (min-width: 641px) {
+	.field-label span,
+	.hint,
+	.history-heading > span,
+	.intro-back,
+	.source-link,
+	.source-unavailable,
+	.task-badge,
+	.empty,
+	.footer,
+	.eyebrow,
+	.card-head,
+	.setup-note {
+		font-size: 12px;
+	}
+	.top-note,
+	.provider-select,
+	.history-item-open strong,
+	.list li,
+	.error-box,
+	.form-loading-message {
+		font-size: 13px;
+	}
+	.field-label strong,
+	.transcript-drop-overlay,
+	.transcript,
+	.primary-btn,
+	.task-title,
+	.history-heading h2,
+	.summary-text {
+		font-size: 14px;
+	}
+	.history-item-open time {
+		font-size: 11px;
+	}
+}
 @media (max-width: 640px) {
 	.topbar-inner,
 	.main {
