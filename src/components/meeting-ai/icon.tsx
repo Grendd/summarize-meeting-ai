@@ -45,6 +45,14 @@ export function Icon({ name, size = 16 }: IconProps) {
 			</svg>
 		);
 	}
+	if (name === "document") {
+		return (
+			<svg {...common}>
+				<path d="M6 3.5h8l4 4V20.5H6z" />
+				<path d="M14 3.5v4h4M9 12h6M9 16h6" />
+			</svg>
+		);
+	}
 	if (name === "task") {
 		return (
 			<svg {...common}>
@@ -58,6 +66,51 @@ export function Icon({ name, size = 16 }: IconProps) {
 			<svg {...common}>
 				<circle cx="12" cy="12" r="9" />
 				<path d="M12 8v4l2.5 2.5" />
+			</svg>
+		);
+	}
+	if (name === "history") {
+		return (
+			<svg {...common}>
+				<path d="M3 12a9 9 0 1 0 3-6.7" />
+				<path d="M3 4v5h5M12 7v5l3 2" />
+			</svg>
+		);
+	}
+	if (name === "copy") {
+		return (
+			<svg {...common}>
+				<rect x="9" y="9" width="11" height="11" rx="2" />
+				<path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3" />
+			</svg>
+		);
+	}
+	if (name === "moon") {
+		return (
+			<svg {...common}>
+				<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" />
+			</svg>
+		);
+	}
+	if (name === "sun") {
+		return (
+			<svg {...common}>
+				<circle cx="12" cy="12" r="3.5" />
+				<path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42" />
+			</svg>
+		);
+	}
+	if (name === "chevron-down") {
+		return (
+			<svg {...common}>
+				<path d="m6 9 6 6 6-6" />
+			</svg>
+		);
+	}
+	if (name === "chevron-up") {
+		return (
+			<svg {...common}>
+				<path d="m6 15 6-6 6 6" />
 			</svg>
 		);
 	}

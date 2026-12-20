@@ -1,0 +1,62 @@
+"use client";
+
+import { useId, useState, type ReactNode } from "react";
+import { Collapsible } from "./collapsible";
+import { Icon } from "./icon";
+
+type CollapsibleSectionProps = {
+	icon: string;
+	title: string;
+	children: ReactNode;
+	className: string;
+	headingClassName?: string;
+	contentClassName?: string;
+	defaultExpanded?: boolean;
+};
+
+export function CollapsibleSection({
+	icon,
+	title,
+	children,
+	className,
+	headingClassName = "",
+	contentClassName = "",
+	defaultExpanded = false,
+}: CollapsibleSectionProps) {
+	const [expanded, setExpanded] = useState(defaultExpanded);
+	const id = useId();
+	const titleId = `${id}-title`;
+	const contentId = `${id}-content`;
+
+	return (
+		<section
+			className={`collapsible-section ${className}`}
+			aria-labelledby={titleId}
+		>
+			<button
+				className={`card-head collapsible-section-heading ${headingClassName}`}
+				type="button"
+				aria-expanded={expanded}
+				aria-controls={contentId}
+				aria-label={`${expanded ? "Свернуть" : "Развернуть"}: ${title}`}
+				onClick={() => setExpanded((value) => !value)}
+			>
+				<span className="card-icon">
+					<Icon name={icon} size={15} />
+				</span>
+				<span id={titleId}>{title}</span>
+				<span className="card-toggle" aria-hidden="true">
+					<Icon
+						name={expanded ? "chevron-up" : "chevron-down"}
+						size={15}
+					/>
+				</span>
+			</button>
+			<Collapsible expanded={expanded}>
+				<div id={contentId} className={contentClassName}>
+					{children}
+				</div>
+			</Collapsible>
+		</section>
+	);
+}

@@ -14,12 +14,23 @@ export function TaskList({ tasks }: { tasks: MeetingSummary["tasks"] }) {
 			{tasks.map((task, i) => (
 				<div className="task" key={`${i}-${task.title}`}>
 					<span className="task-check" />
-					<span className="task-title">{task.title}</span>
-					<span className="task-meta">
-						{[task.assignee, task.deadline]
-							.filter(Boolean)
-							.join(" · ") || "Без деталей"}
-					</span>
+					<div className="task-content">
+						<span className="task-title">{task.title}</span>
+						{(task.assignee || task.deadline) && (
+							<div className="task-badges">
+								{task.assignee && (
+									<span className="task-badge task-assignee">
+										Исполнитель: {task.assignee}
+									</span>
+								)}
+								{task.deadline && (
+									<span className="task-badge task-deadline">
+										Дедлайн: {task.deadline}
+									</span>
+								)}
+							</div>
+						)}
+					</div>
 				</div>
 			))}
 		</div>

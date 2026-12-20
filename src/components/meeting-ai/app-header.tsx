@@ -1,4 +1,5 @@
 import { Icon } from "./icon";
+import { ThemeToggle } from "./theme-toggle";
 
 export function AppHeader() {
 	return (
@@ -10,6 +11,7 @@ export function AppHeader() {
 					</span>
 					Meeting AI
 				</div>
+				<ThemeToggle />
 			</div>
 		</header>
 	);

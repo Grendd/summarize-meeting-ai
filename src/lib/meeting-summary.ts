@@ -41,3 +41,10 @@ export const summarizeRequestSchema = z.object({
 
 export type AIProvider = z.infer<typeof aiProviderSchema>;
 export type MeetingSummary = z.infer<typeof meetingSummarySchema>;
+
+export type MeetingHistoryItem = MeetingSummary & {
+	id: string;
+	transcript: string;
+	provider: AIProvider;
+	createdAt: string;
+};
