@@ -135,15 +135,6 @@ export default function MeetingAIClient({
 					</>
 				)}
 
-				{loading && (
-					<div className="loading-card" role="status">
-						<span className="spinner" />
-						<span>
-							Разбираем разговор и собираем итоги. Обычно это
-							занимает несколько секунд.
-						</span>
-					</div>
-				)}
 			</main>
 		</div>
 	);

@@ -85,6 +85,14 @@ export function Icon({ name, size = 16 }: IconProps) {
 			</svg>
 		);
 	}
+	if (name === "paperclip") {
+		return (
+			<svg {...common}>
+				<path d="m8 12.5 6.7-6.7a3.2 3.2 0 0 1 4.5 4.5l-8.5 8.5a5 5 0 0 1-7.1-7.1l8.5-8.5" />
+				<path d="m6.6 15.4 8.5-8.5" />
+			</svg>
+		);
+	}
 	if (name === "moon") {
 		return (
 			<svg {...common}>

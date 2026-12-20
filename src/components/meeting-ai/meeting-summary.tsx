@@ -43,11 +43,11 @@ export function MeetingSummaryResult({
 	async function copyResults() {
 		const taskLines = summary.tasks.length
 			? summary.tasks.map((task) => {
-					const details = [task.assignee, task.deadline]
-						.filter(Boolean)
-						.join(" · ");
-					return `- ${task.title}${details ? ` (${details})` : ""}`;
-				})
+				const details = [task.assignee, task.deadline]
+					.filter(Boolean)
+					.join(" · ");
+				return `- ${task.title}${details ? ` (${details})` : ""}`;
+			})
 			: ["- На встрече не обсуждали задачи."];
 		const text = [
 			`Итоги встречи: ${summary.title}`,
@@ -125,7 +125,7 @@ export function MeetingSummaryResult({
 						className="secondary-btn"
 						onClick={onBackToInput}
 					>
-						← Вернуться к вводу
+						Вернуться к вводу
 					</button>
 				</div>
 			)}
