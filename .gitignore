@@ -1,11 +1,25 @@
+# Dependencies
 node_modules/
-.next/
-out/
-*.log
-.env*
-!.env.example
+/.pnpm-store/
+
+# Next.js generated files
+/.next/
+/out/
 next-env.d.ts
 *.tsbuildinfo
 
-.vercel
+# Local environment and deployment settings
 .env*
+!.env.example
+/.vercel/
+
+# Logs, coverage and local work files
+*.log
+/coverage/
+/work/
+/outputs/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
