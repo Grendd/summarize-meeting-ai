@@ -1,53 +1,30 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import ReactMarkdown from "react-markdown";
+import { useEffect, useState } from "react";
+import { formatMeetingSummaryForClipboard } from "@/lib/meeting-summary-format";
 import type { MeetingSummary } from "@/lib/types/meeting-summary";
 import { CollapsibleSection } from "@/components/ui/collapsible-section";
 import { Icon } from "@/components/ui/icon";
-import { SourceLinks } from "./source-links";
+import { SummaryContent } from "./summary-content";
 import { TaskList } from "./task-list";
+
+type MeetingSummaryResultProps = {
+	summary: MeetingSummary;
+	sideBySideLayout: boolean;
+	onBackToInput: () => void;
+	onSourceSelect: (sourceId: string) => void;
+};
+
+type CopyState = "idle" | "copied" | "error";
 
 export function MeetingSummaryResult({
 	summary,
 	sideBySideLayout,
 	onBackToInput,
 	onSourceSelect,
-}: {
-	summary: MeetingSummary;
-	sideBySideLayout: boolean;
-	onBackToInput: () => void;
-	onSourceSelect: (sourceId: string) => void;
-}) {
-	const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
-		"idle",
-	);
+}: MeetingSummaryResultProps) {
+	const [copyState, setCopyState] = useState<CopyState>("idle");
 	const [showBottomBack, setShowBottomBack] = useState(false);
-	const summaryText =
-		summary.summary ||
-		"В расшифровке недостаточно информации для краткого резюме.";
-	const summarySections = summary.summarySections;
-
-	let summaryContent: ReactNode;
-	if (!summarySections) {
-		summaryContent = <ReactMarkdown>{summaryText}</ReactMarkdown>;
-	} else if (summarySections.length === 0) {
-		summaryContent = <p>{summaryText}</p>;
-	} else {
-		summaryContent = summarySections.map((section, index) => (
-			<div
-				className="summary-section"
-				key={`${section.heading ?? "summary"}-${index}`}
-			>
-				{section.heading && <strong>{section.heading}</strong>}
-				<ReactMarkdown>{section.content}</ReactMarkdown>
-				<SourceLinks
-					sourceIds={section.sourceIds}
-					onSelect={onSourceSelect}
-				/>
-			</div>
-		));
-	}
 
 	useEffect(() => {
 		const updateBottomBackVisibility = () => {
@@ -68,24 +45,7 @@ export function MeetingSummaryResult({
 	}, [summary]);
 
 	async function copyResults() {
-		const taskLines = summary.tasks.length
-			? summary.tasks.map((task) => {
-				const details = [task.assignee, task.deadline]
-					.filter(Boolean)
-					.join(" · ");
-				return `- ${task.title}${details ? ` (${details})` : ""}`;
-			})
-			: ["- На встрече не обсуждали задачи."];
-		const text = [
-			`Итоги встречи: ${summary.title}`,
-			"",
-			"Краткое резюме:",
-			summary.summary ||
-				"В расшифровке недостаточно информации для краткого резюме.",
-			"",
-			"Задачи:",
-			...taskLines,
-		].join("\n");
+		const text = formatMeetingSummaryForClipboard(summary);
 
 		try {
 			await navigator.clipboard.writeText(text);
@@ -128,7 +88,9 @@ export function MeetingSummaryResult({
 					defaultExpanded
 					collapsible={!sideBySideLayout}
 				>
-					<div className="summary-text">{summaryContent}</div>
+					<div className="summary-text">
+						<SummaryContent summary={summary} onSourceSelect={onSourceSelect} />
+					</div>
 				</CollapsibleSection>
 				<section className="result-card wide">
 					<div className="card-head">

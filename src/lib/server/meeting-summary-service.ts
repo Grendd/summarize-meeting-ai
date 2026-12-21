@@ -6,6 +6,8 @@ import { meetingSummarySchema } from "@/lib/schemas/meeting-summary";
 import type { AIProvider } from "@/lib/types/ai-provider";
 import { createTranscriptSources } from "@/lib/transcript-sources";
 import { createProviderClient } from "@/lib/server/ai-providers";
+import { normalizeMeetingSummary } from "@/lib/server/normalize-meeting-summary";
+import type { MeetingSummary } from "@/lib/types/meeting-summary";
 
 export class EmptyMeetingSummaryError extends Error {
 	constructor() {
@@ -19,7 +21,7 @@ export class EmptyMeetingSummaryError extends Error {
 export async function summarizeMeeting(
 	transcript: string,
 	provider: AIProvider,
-) {
+): Promise<MeetingSummary> {
 	const { client, model } = createProviderClient(provider);
 	const sources = createTranscriptSources(transcript);
 	const response = await client.responses.parse({
@@ -40,34 +42,5 @@ export async function summarizeMeeting(
 		throw new EmptyMeetingSummaryError();
 	}
 
-	const validSourceIds = new Set(sources.map((source) => source.id));
-	const validateSourceIds = (ids: string[]) => {
-		const validIds = ids.filter((id) => validSourceIds.has(id));
-		if (validIds.length !== ids.length) {
-			console.error("Meeting summary returned unknown source IDs:", ids);
-		}
-		return [...new Set(validIds)];
-	};
-	const summarySections = response.output_parsed.summarySections.map(
-		(section) => ({
-			...section,
-			sourceIds: validateSourceIds(section.sourceIds),
-		}),
-	);
-	const tasks = response.output_parsed.tasks.map((task) => ({
-		...task,
-		sourceIds: validateSourceIds(task.sourceIds),
-	}));
-	const summary = summarySections
-		.map(({ heading, content }) =>
-			heading ? `**${heading}**\n${content}` : content,
-		)
-		.join("\n\n");
-
-	return {
-		title: response.output_parsed.title,
-		summary,
-		summarySections,
-		tasks,
-	};
+	return normalizeMeetingSummary(response.output_parsed, sources);
 }
