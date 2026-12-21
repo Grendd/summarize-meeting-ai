@@ -19,7 +19,7 @@ export class ProviderConfigurationError extends Error {
 	}
 }
 
-function hasConfiguredValue(value: string | undefined) {
+function hasConfiguredValue(value: string | undefined): value is string {
 	const normalized = value?.trim();
 	return Boolean(normalized && !/^(your_|ваш_)/i.test(normalized));
 }
@@ -43,7 +43,7 @@ function readProviderConfig(provider: AIProvider): ProviderConfig | null {
 		return null;
 	}
 
-	return { apiKey: config.apiKey!, model: config.model! };
+	return { apiKey: config.apiKey, model: config.model };
 }
 
 export function getAvailableProviders(): AIProvider[] {

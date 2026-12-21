@@ -10,11 +10,13 @@ import { TranscriptForm } from "@/components/meeting-ai/transcript-form";
 import { TranscriptPreview } from "@/components/meeting-ai/transcript-preview";
 import { useMeetingSummary } from "@/hooks/use-meeting-summary";
 
+type MeetingAIClientProps = {
+	availableProviders: AIProvider[];
+};
+
 export default function MeetingAIClient({
 	availableProviders,
-}: {
-	availableProviders: AIProvider[];
-}) {
+}: MeetingAIClientProps) {
 	const {
 		transcript,
 		provider,
@@ -28,7 +30,7 @@ export default function MeetingAIClient({
 		sourceNavigationRequest,
 		transcriptSources,
 		handleSubmit,
-		editTranscript,
+		resetMeeting,
 		clearTranscript,
 		returnToInput,
 		selectHistoryItem,
@@ -45,7 +47,7 @@ export default function MeetingAIClient({
 			<main className={`main${summary ? " main-results" : ""}`}>
 				<MeetingIntro
 					meetingTitle={summary?.title}
-					onBackToInput={summary ? editTranscript : undefined}
+					onBackToInput={summary ? resetMeeting : undefined}
 				/>
 
 				{summary ? (
@@ -62,7 +64,7 @@ export default function MeetingAIClient({
 							<MeetingSummaryResult
 								summary={summary}
 								sideBySideLayout={sideBySideLayout}
-								onBackToInput={editTranscript}
+								onBackToInput={resetMeeting}
 								onSourceSelect={selectTranscriptSource}
 							/>
 						</div>
@@ -88,7 +90,6 @@ export default function MeetingAIClient({
 						/>
 					</>
 				)}
-
 			</main>
 		</div>
 	);

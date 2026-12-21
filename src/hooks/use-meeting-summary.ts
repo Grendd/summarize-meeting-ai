@@ -1,12 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
+import { useMeetingHistory } from "@/hooks/use-meeting-history";
+import { useTranscriptNavigation } from "@/hooks/use-transcript-navigation";
 import { summarizeMeeting } from "@/lib/api/summarize-meeting";
-import {
-	readMeetingHistory,
-	removeMeetingHistoryItem,
-	saveMeetingHistory,
-} from "@/lib/meeting-history";
 import { createTranscriptSources } from "@/lib/transcript-sources";
 import type { AIProvider } from "@/lib/types/ai-provider";
 import type { MeetingHistoryItem } from "@/lib/types/meeting-history";
@@ -20,38 +17,21 @@ export function useMeetingSummary(availableProviders: AIProvider[]) {
 	const [summary, setSummary] = useState<MeetingSummary | null>(null);
 	const [error, setError] = useState("");
 	const [loading, setLoading] = useState(false);
-	const [history, setHistory] = useState<MeetingHistoryItem[]>([]);
-	const [activeSourceId, setActiveSourceId] = useState<string | null>(null);
-	const [transcriptExpanded, setTranscriptExpanded] = useState(false);
-	const [sideBySideLayout, setSideBySideLayout] = useState(false);
-	const [sourceNavigationRequest, setSourceNavigationRequest] = useState(0);
+	const { history, addHistoryItem, deleteHistoryItem } = useMeetingHistory();
+	const {
+		activeSourceId,
+		transcriptExpanded,
+		sideBySideLayout,
+		sourceNavigationRequest,
+		resetTranscriptNavigation,
+		selectTranscriptSource,
+		setTranscriptExpanded,
+	} = useTranscriptNavigation(summary);
 
 	const transcriptSources = useMemo(
 		() => createTranscriptSources(transcript),
 		[transcript],
 	);
-
-	useEffect(() => {
-		setHistory(readMeetingHistory());
-	}, []);
-
-	useEffect(() => {
-		if (!summary) {
-			return;
-		}
-
-		const wideScreen = window.matchMedia("(min-width: 1024px)");
-		const updateTranscriptExpansion = () => {
-			setSideBySideLayout(wideScreen.matches);
-			setTranscriptExpanded(wideScreen.matches);
-		};
-
-		updateTranscriptExpansion();
-		wideScreen.addEventListener("change", updateTranscriptExpansion);
-
-		return () =>
-			wideScreen.removeEventListener("change", updateTranscriptExpansion);
-	}, [summary]);
 
 	async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -64,8 +44,7 @@ export function useMeetingSummary(availableProviders: AIProvider[]) {
 			return;
 		}
 
-		setActiveSourceId(null);
-		setTranscriptExpanded(false);
+		resetTranscriptNavigation();
 		setLoading(true);
 
 		try {
@@ -75,15 +54,13 @@ export function useMeetingSummary(availableProviders: AIProvider[]) {
 			);
 			setTranscript(normalizedTranscript);
 			setSummary(result);
-			setHistory(
-				saveMeetingHistory({
-					...result,
-					id: crypto.randomUUID(),
-					transcript: normalizedTranscript,
-					provider,
-					createdAt: new Date().toISOString(),
-				}),
-			);
+			addHistoryItem({
+				...result,
+				id: crypto.randomUUID(),
+				transcript: normalizedTranscript,
+				provider,
+				createdAt: new Date().toISOString(),
+			});
 		} catch (err) {
 			setError(
 				err instanceof Error
@@ -95,11 +72,10 @@ export function useMeetingSummary(availableProviders: AIProvider[]) {
 		}
 	}
 
-	function editTranscript() {
+	function resetMeeting() {
 		setTranscript("");
 		setSummary(null);
-		setActiveSourceId(null);
-		setTranscriptExpanded(false);
+		resetTranscriptNavigation();
 		setError("");
 		window.scrollTo({ top: 0, behavior: "smooth" });
 	}
@@ -112,7 +88,7 @@ export function useMeetingSummary(availableProviders: AIProvider[]) {
 
 	function returnToInput() {
 		if (summary) {
-			editTranscript();
+			resetMeeting();
 			return;
 		}
 		window.scrollTo({ top: 0, behavior: "smooth" });
@@ -127,20 +103,9 @@ export function useMeetingSummary(availableProviders: AIProvider[]) {
 			summarySections: item.summarySections,
 			tasks: item.tasks,
 		});
-		setActiveSourceId(null);
-		setTranscriptExpanded(false);
+		resetTranscriptNavigation();
 		setError("");
 		window.scrollTo({ top: 0, behavior: "smooth" });
-	}
-
-	function selectTranscriptSource(sourceId: string) {
-		setActiveSourceId(sourceId);
-		setTranscriptExpanded(true);
-		setSourceNavigationRequest((request) => request + 1);
-	}
-
-	function deleteHistoryItem(id: string) {
-		setHistory(removeMeetingHistoryItem(id));
 	}
 
 	return {
@@ -157,7 +122,7 @@ export function useMeetingSummary(availableProviders: AIProvider[]) {
 		sourceNavigationRequest,
 		transcriptSources,
 		handleSubmit,
-		editTranscript,
+		resetMeeting,
 		clearTranscript,
 		returnToInput,
 		selectHistoryItem,

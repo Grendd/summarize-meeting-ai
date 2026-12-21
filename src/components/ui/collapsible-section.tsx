@@ -2,10 +2,10 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { Collapsible } from "./collapsible";
-import { Icon } from "./icon";
+import { Icon, type IconName } from "./icon";
 
 type CollapsibleSectionProps = {
-	icon: string;
+	icon: IconName;
 	title: string;
 	children: ReactNode;
 	className: string;
